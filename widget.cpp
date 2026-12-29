@@ -5,6 +5,12 @@
 #include <QPainter>
 #include <QKeyEvent>
 #include <QColorDialog>
+#include <QFile>
+#include <QFileDialog>
+#include <QMessageBox>
+#include <QSaveFile>
+#include <QTextStream>
+#include "ceditorshapefactory.h"
 
 Widget::Widget(QWidget* parent)
     : QWidget(parent)
@@ -128,3 +134,65 @@ void Widget::ungroupSelection()
         refreshCanvas();
     }
 }
+
+void Widget::saveScene()
+{
+    const QString path = QFileDialog::getSaveFileName(
+        this, QStringLiteral("Сохранить сцену"),
+        QString{}, QStringLiteral("Сцены (*.scene);;Все файлы (*)"));
+
+    if (path.isEmpty()) {
+        return;
+    }
+
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        QMessageBox::warning(this, QStringLiteral("Сохранение"),
+                             file.errorString());
+        return;
+    }
+
+    bool written = false;
+    {
+        QTextStream out(&file);
+        scene_.save(out);
+        out.flush();
+        written = out.status() == QTextStream::Ok;
+    }
+
+    if (!written || !file.commit()) {
+        QMessageBox::warning(this, QStringLiteral("Сохранение"),
+                             QStringLiteral("Не удалось сохранить сцену."));
+    }
+}
+
+void Widget::openScene()
+{
+    const QString path = QFileDialog::getOpenFileName(
+        this, QStringLiteral("Открыть сцену"),
+        QString{}, QStringLiteral("Сцены (*.scene);;Все файлы (*)"));
+
+    if (path.isEmpty()) {
+        return;
+    }
+
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        QMessageBox::warning(this, QStringLiteral("Открытие"),
+                             file.errorString());
+        return;
+    }
+
+    QTextStream in(&file);
+    const CEditorShapeFactory factory;
+    const QRectF canvasLimit(0.0, 0.0, maximumWidth(), maximumHeight());
+
+    if (!scene_.load(in, factory, canvasLimit)) {
+        QMessageBox::warning(this, QStringLiteral("Открытие"),
+                             QStringLiteral("Файл повреждён или формат не поддерживается."));
+        return;
+    }
+
+    refreshCanvas();
+}
+

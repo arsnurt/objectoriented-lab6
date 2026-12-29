@@ -18,6 +18,8 @@ public:
     void chooseColor();
     void groupSelection();
     void ungroupSelection();
+    void saveScene();
+    void openScene();
 
     ~Widget() override;
 protected:

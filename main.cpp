@@ -19,6 +19,13 @@ int main(int argc, char* argv[])
 
     auto* canvas = new Widget;
     window.setCentralWidget(canvas);
+    auto* fileMenu = window.menuBar()->addMenu(QStringLiteral("Файл"));
+
+    auto* openAction = fileMenu->addAction(QStringLiteral("Открыть…"));
+    QObject::connect(openAction, &QAction::triggered, canvas, &Widget::openScene);
+
+    auto* saveAction = fileMenu->addAction(QStringLiteral("Сохранить…"));
+    QObject::connect(saveAction, &QAction::triggered, canvas, &Widget::saveScene);
 
     auto* menu = window.menuBar()->addMenu(QStringLiteral("Инструменты"));
     auto* toolbar = window.addToolBar(QStringLiteral("Инструменты"));
