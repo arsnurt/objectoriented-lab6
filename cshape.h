@@ -3,14 +3,15 @@
 #pragma once
 #include <QRectF>
 #include <QColor>
-class QPainter;
+#include <QPainter>
+#include <QPen>
 class QPointF;
 
 class CShape
 {
 public:
     virtual ~CShape() = default;
-    virtual void draw(QPainter& painter) const = 0;
+    virtual void draw(QPainter& painter, bool highlighted) const = 0;
     virtual bool contains(const QPointF& point) const = 0;
 
     bool isSelected() const { return selected_; }
@@ -46,6 +47,14 @@ public:
 
 protected:
     explicit CShape(const QRectF& bounds) : bounds_(bounds) {}
+
+    void applyPen(QPainter& painter, bool highlighted) const
+    {
+        QPen pen(color());
+        pen.setStyle(highlighted ? Qt::DashLine : Qt::SolidLine);
+        painter.setPen(pen);
+    }
+
 
 
 private:

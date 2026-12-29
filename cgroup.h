@@ -13,7 +13,7 @@ public:
     CGroup();
 
     void addChild(std::unique_ptr<CShape> child);
-    void draw(QPainter& painter) const override;
+    void draw(QPainter& painter, bool highlighted) const override;
     bool contains(const QPointF& point) const override;
     QRectF bounds() const override;
     CStorage<std::unique_ptr<CShape>> takeChildren();

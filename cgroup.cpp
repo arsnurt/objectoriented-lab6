@@ -13,10 +13,10 @@ void CGroup::addChild(std::unique_ptr<CShape> child)
     children_.add(std::move(child));
 }
 
-void CGroup::draw(QPainter& painter) const
+void CGroup::draw(QPainter& painter, bool highlighted) const
 {
     for (std::size_t i = 0; i < children_.size(); ++i) {
-        children_.at(i)->draw(painter);
+        children_.at(i)->draw(painter, highlighted);
     }
 }
 

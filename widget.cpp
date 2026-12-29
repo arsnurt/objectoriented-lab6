@@ -5,7 +5,7 @@
 #include <QPainter>
 #include <QKeyEvent>
 #include <QColorDialog>
-#include <QPen>
+
 Widget::Widget(QWidget* parent)
     : QWidget(parent)
 {
@@ -45,10 +45,7 @@ void Widget::paintEvent(QPaintEvent*)
 
     for (std::size_t i = 0; i < scene_.size(); ++i) {
         const CShape& shape = scene_.at(i);
-        QPen pen(shape.color());
-        pen.setStyle(shape.isSelected() ? Qt::DashLine : Qt::SolidLine);
-        painter.setPen(pen);
-        shape.draw(painter);
+        shape.draw(painter, shape.isSelected());
     }
 }
 

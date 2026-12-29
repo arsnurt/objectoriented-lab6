@@ -18,8 +18,10 @@ public:
     {
     }
 
-    void draw(QPainter& painter) const override
+    void draw(QPainter& painter, bool highlighted) const override
     {
+        applyPen(painter, highlighted);
+
         painter.drawRect(bounds());
     }
 
