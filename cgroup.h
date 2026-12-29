@@ -19,6 +19,8 @@ public:
     CStorage<std::unique_ptr<CShape>> takeChildren();
     void setBounds(const QRectF& next) override;
     bool meetsMinimumSize(const QRectF& candidate, qreal minimumExtent) const override;
+    QColor color() const override;
+    void setColor(const QColor& color) override;
 
 
 

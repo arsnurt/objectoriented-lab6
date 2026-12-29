@@ -35,8 +35,8 @@ public:
         return candidate.isValid() && workspace.isValid()
         && workspace.contains(withOutlineMargin(candidate));
     }
-    const QColor& color() const { return color_; }
-    void setColor(const QColor& color) { color_ = color; }
+    virtual QColor color() const { return color_; }
+    virtual void setColor(const QColor& color) { color_ = color; }
     virtual bool meetsMinimumSize(const QRectF& candidate, qreal minimumExtent) const
     {
         return candidate.width() >= minimumExtent

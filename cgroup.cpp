@@ -98,4 +98,19 @@ bool CGroup::meetsMinimumSize(const QRectF& candidate,
 
     return true;
 }
+QColor CGroup::color() const
+{
+    if (children_.size() == 0) {
+        return {};
+    }
+
+    return children_.at(0)->color();
+}
+
+void CGroup::setColor(const QColor& color)
+{
+    for (std::size_t i = 0; i < children_.size(); ++i) {
+        children_.at(i)->setColor(color);
+    }
+}
 
