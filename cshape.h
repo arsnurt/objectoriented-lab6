@@ -16,7 +16,7 @@ public:
     bool isSelected() const { return selected_; }
     void setSelected(bool selected) { selected_ = selected; }
     virtual QRectF bounds() const { return bounds_; }
-    void setBounds(const QRectF& bounds)
+    virtual void setBounds(const QRectF& bounds)
     {
         bounds_ = bounds;
     }

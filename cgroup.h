@@ -16,9 +16,16 @@ public:
     void draw(QPainter& painter) const override;
     bool contains(const QPointF& point) const override;
     QRectF bounds() const override;
+    CStorage<std::unique_ptr<CShape>> takeChildren();
+    void setBounds(const QRectF& next) override;
+
 
 private:
     CStorage<std::unique_ptr<CShape>> children_;
+    static QRectF mappedChildBounds(const QRectF& child,
+                                    const QRectF& from,
+                                    const QRectF& to);
+
 };
 
 #endif // CGROUP_H

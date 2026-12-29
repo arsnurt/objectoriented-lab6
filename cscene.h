@@ -4,6 +4,7 @@
 
 #include "cshape.h"
 #include "cstorage.h"
+#include "cgroup.h"
 
 #include <cstddef>
 #include <memory>
@@ -52,6 +53,68 @@ public:
             return shape->isSelected();
         });
     }
+
+    bool groupSelected()
+    {
+        std::size_t selectedCount = 0;
+        for (std::size_t i = 0; i < size(); ++i) {
+            if (at(i).isSelected()) {
+                ++selectedCount;
+            }
+        }
+
+        if (selectedCount < 2) {
+            return false;
+        }
+
+        auto group = std::make_unique<CGroup>();
+
+        for (std::size_t i = 0; i < shapes_.size();) {
+            if (!shapes_.at(i)->isSelected()) {
+                ++i;
+                continue;
+            }
+
+            auto child = shapes_.takeAt(i);
+            child->setSelected(false);
+            group->addChild(std::move(child));
+        }
+
+        group->setSelected(true);
+        shapes_.add(std::move(group));
+        return true;
+    }
+
+    bool ungroupSelected()
+    {
+        bool changed = false;
+        CStorage<std::unique_ptr<CShape>> result;
+
+        for (std::size_t i = 0; i < shapes_.size(); ++i) {
+            auto& shape = shapes_.at(i);
+            auto* group = shape->isSelected()
+                              ? dynamic_cast<CGroup*>(shape.get())
+                              : nullptr;
+
+            if (!group) {
+                result.add(std::move(shape));
+                continue;
+            }
+
+            auto children = group->takeChildren();
+            for (std::size_t j = 0; j < children.size(); ++j) {
+                auto& child = children.at(j);
+                child->setSelected(true);
+                result.add(std::move(child));
+            }
+            changed = true;
+        }
+
+        shapes_ = std::move(result);
+        return changed;
+    }
+
+
     QColor selectedColor() const
     {
         for (std::size_t i = 0; i < size(); ++i) {

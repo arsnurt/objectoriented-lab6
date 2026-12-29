@@ -45,3 +45,36 @@ QRectF CGroup::bounds() const
 
     return result;
 }
+
+CStorage<std::unique_ptr<CShape>> CGroup::takeChildren()
+{
+    return std::exchange(children_, {});
+}
+
+QRectF CGroup::mappedChildBounds(const QRectF& child,
+                                 const QRectF& from,
+                                 const QRectF& to)
+{
+    const qreal factor = to.width() / from.width();
+    const QPointF offset = child.center() - from.center();
+
+    QRectF result{QPointF{}, child.size() * factor};
+    result.moveCenter(to.center() + offset * factor);
+    return result;
+}
+
+void CGroup::setBounds(const QRectF& next)
+{
+    const QRectF previous = bounds();
+
+    if (!previous.isValid() || !next.isValid()) {
+        return;
+    }
+
+    for (std::size_t i = 0; i < children_.size(); ++i) {
+        auto& child = children_.at(i);
+        child->setBounds(mappedChildBounds(child->bounds(), previous, next));
+    }
+}
+
+
