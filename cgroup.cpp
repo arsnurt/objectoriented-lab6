@@ -77,4 +77,25 @@ void CGroup::setBounds(const QRectF& next)
     }
 }
 
+bool CGroup::meetsMinimumSize(const QRectF& candidate,
+                              qreal minimumExtent) const
+{
+    const QRectF previous = bounds();
+
+    if (!previous.isValid()
+        || !CShape::meetsMinimumSize(candidate, minimumExtent)) {
+        return false;
+    }
+
+    for (std::size_t i = 0; i < children_.size(); ++i) {
+        const auto& child = children_.at(i);
+        const QRectF next = mappedChildBounds(child->bounds(), previous, candidate);
+
+        if (!child->meetsMinimumSize(next, minimumExtent)) {
+            return false;
+        }
+    }
+
+    return true;
+}
 

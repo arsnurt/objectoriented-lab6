@@ -183,11 +183,11 @@ private:
             hasSelection = true;
             const QRectF candidate = transform(shape.bounds());
 
-            if (candidate.width() < minimumExtent ||
-                candidate.height() < minimumExtent ||
-                !CShape::fitsInside(candidate, workspace)) {
+            if (!CShape::fitsInside(candidate, workspace)
+                || !shape.meetsMinimumSize(candidate, minimumExtent)) {
                 return false;
             }
+
         }
 
         if (!hasSelection) {

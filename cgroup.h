@@ -18,6 +18,8 @@ public:
     QRectF bounds() const override;
     CStorage<std::unique_ptr<CShape>> takeChildren();
     void setBounds(const QRectF& next) override;
+    bool meetsMinimumSize(const QRectF& candidate, qreal minimumExtent) const override;
+
 
 
 private:

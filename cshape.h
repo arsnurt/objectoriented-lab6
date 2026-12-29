@@ -36,6 +36,12 @@ public:
     }
     const QColor& color() const { return color_; }
     void setColor(const QColor& color) { color_ = color; }
+    virtual bool meetsMinimumSize(const QRectF& candidate, qreal minimumExtent) const
+    {
+        return candidate.width() >= minimumExtent
+               && candidate.height() >= minimumExtent;
+    }
+
 
 
 protected:
