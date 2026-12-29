@@ -30,6 +30,15 @@ public:
         return delta.x() * delta.x() + delta.y() * delta.y()
                <= radius * radius;
     }
+    void save(QTextStream& out) const override
+    {
+        saveGeometry(out, "circle");
+    }
+    bool load(QTextStream& in, const CShapeFactory&) override
+    {
+        return loadGeometry(in, true);
+    }
+
 };
 
 

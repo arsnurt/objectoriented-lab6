@@ -29,6 +29,14 @@ public:
     {
         return bounds().contains(point);
     }
+    void save(QTextStream& out) const override
+    {
+        saveGeometry(out, "rectangle");
+    }
+    bool load(QTextStream& in, const CShapeFactory&) override
+    {
+        return loadGeometry(in, false);
+    }
 };
 
 

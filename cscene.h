@@ -12,6 +12,8 @@
 #include <QSize>
 #include <QtMath>
 #include <algorithm>
+#include <QLocale>
+#include <limits>
 
 class CScene
 {
@@ -166,6 +168,19 @@ public:
             return candidate;
         });
     }
+
+    void save(QTextStream& out) const
+    {
+        out.setLocale(QLocale::c());
+        out.setRealNumberPrecision(std::numeric_limits<qreal>::max_digits10);
+
+        out << "scene 1\n" << static_cast<qulonglong>(size()) << '\n';
+
+        for (std::size_t i = 0; i < size(); ++i) {
+            at(i).save(out);
+        }
+    }
+
 
 private:
     template <typename Transform>

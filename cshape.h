@@ -5,8 +5,10 @@
 #include <QColor>
 #include <QPainter>
 #include <QPen>
+#include <QTextStream>
+#include <cmath>
 class QPointF;
-
+class CShapeFactory;
 class CShape
 {
 public:
@@ -21,8 +23,6 @@ public:
     {
         bounds_ = bounds;
     }
-
-
 
     static QRectF withOutlineMargin(const QRectF& bounds)
     {
@@ -42,8 +42,8 @@ public:
         return candidate.width() >= minimumExtent
                && candidate.height() >= minimumExtent;
     }
-
-
+    virtual void save(QTextStream& out) const = 0;
+    virtual bool load(QTextStream& in, const CShapeFactory& factory) = 0;
 
 protected:
     explicit CShape(const QRectF& bounds) : bounds_(bounds) {}
@@ -54,6 +54,42 @@ protected:
         pen.setStyle(highlighted ? Qt::DashLine : Qt::SolidLine);
         painter.setPen(pen);
     }
+
+    void saveGeometry(QTextStream& out, const char* type) const
+    {
+        const QRectF rect = bounds();
+
+        out << type << ' '
+            << rect.x() << ' ' << rect.y() << ' '
+            << rect.width() << ' ' << rect.height() << ' '
+            << color().name(QColor::HexArgb) << '\n';
+    }
+
+    bool loadGeometry(QTextStream& in, bool requireSquare)
+    {
+        qreal x = 0.0, y = 0.0, width = 0.0, height = 0.0;
+        QString colorText;
+        in >> x >> y >> width >> height >> colorText;
+
+        if (in.status() != QTextStream::Ok
+            || !std::isfinite(x) || !std::isfinite(y)
+            || !std::isfinite(width) || !std::isfinite(height)
+            || width <= 0.0 || height <= 0.0
+            || (requireSquare && width != height)) {
+            return false;
+        }
+
+        const QColor loadedColor = QColor::fromString(colorText);
+        if (!loadedColor.isValid()) {
+            return false;
+        }
+
+        setBounds(QRectF{x, y, width, height});
+        setColor(loadedColor);
+        return true;
+    }
+
+
 
 
 

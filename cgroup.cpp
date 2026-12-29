@@ -1,5 +1,5 @@
 #include "cgroup.h"
-
+#include "cshapefactory.h"
 #include <cstddef>
 #include <utility>
 
@@ -112,5 +112,34 @@ void CGroup::setColor(const QColor& color)
     for (std::size_t i = 0; i < children_.size(); ++i) {
         children_.at(i)->setColor(color);
     }
+}
+void CGroup::save(QTextStream& out) const
+{
+    out << "group " << static_cast<qulonglong>(children_.size()) << '\n';
+
+    for (std::size_t i = 0; i < children_.size(); ++i) {
+        children_.at(i)->save(out);
+    }
+}
+bool CGroup::load(QTextStream& in, const CShapeFactory& factory)
+{
+    qlonglong count = 0;
+    in >> count;
+
+    if (in.status() != QTextStream::Ok || count < 1) {
+        return false;
+    }
+
+    CStorage<std::unique_ptr<CShape>> loaded;
+    for (qlonglong i = 0; i < count; ++i) {
+        auto child = factory.readShape(in);
+        if (!child) {
+            return false;
+        }
+        loaded.add(std::move(child));
+    }
+
+    children_ = std::move(loaded);
+    return true;
 }
 

@@ -21,7 +21,8 @@ public:
     bool meetsMinimumSize(const QRectF& candidate, qreal minimumExtent) const override;
     QColor color() const override;
     void setColor(const QColor& color) override;
-
+    void save(QTextStream& out) const override;
+    bool load(QTextStream& in, const CShapeFactory& factory) override;
 
 
 private:

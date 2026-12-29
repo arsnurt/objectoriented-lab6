@@ -17,6 +17,9 @@ qt_add_executable(Lab4
     cscene.h
     cgroup.h
     cgroup.cpp
+    cshapefactory.h
+    cshapefactory.cpp
+    ceditorshapefactory.h
 )
 
 target_link_libraries(Lab4
