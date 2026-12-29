@@ -5,6 +5,7 @@
 #include "cshape.h"
 #include "cstorage.h"
 #include "cgroup.h"
+#include "cshapefactory.h"
 
 #include <cstddef>
 #include <memory>
@@ -180,6 +181,42 @@ public:
             at(i).save(out);
         }
     }
+    bool load(QTextStream& in,
+              const CShapeFactory& factory,
+              const QRectF& canvasLimit)
+    {
+        in.setLocale(QLocale::c());
+
+        QString signature;
+        int version = 0;
+        qlonglong count = 0;
+        in >> signature >> version >> count;
+
+        if (in.status() != QTextStream::Ok
+            || signature != QStringLiteral("scene")
+            || version != 1
+            || count < 0) {
+            return false;
+        }
+
+        CStorage<std::unique_ptr<CShape>> loaded;
+        for (qlonglong i = 0; i < count; ++i) {
+            auto shape = factory.readShape(in);
+            if (!shape || !CShape::fitsInside(shape->bounds(), canvasLimit)) {
+                return false;
+            }
+            loaded.add(std::move(shape));
+        }
+
+        in.skipWhiteSpace();
+        if (!in.atEnd()) {
+            return false;
+        }
+
+        shapes_ = std::move(loaded);
+        return true;
+    }
+
 
 
 private:
