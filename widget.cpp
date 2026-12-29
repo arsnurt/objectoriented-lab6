@@ -115,4 +115,16 @@ void Widget::chooseColor()
     }
 }
 
+void Widget::groupSelection()
+{
+    if (scene_.groupSelected()) {
+        refreshCanvas();
+    }
+}
 
+void Widget::ungroupSelection()
+{
+    if (scene_.ungroupSelected()) {
+        refreshCanvas();
+    }
+}

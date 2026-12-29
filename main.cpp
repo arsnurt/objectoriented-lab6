@@ -49,6 +49,15 @@ int main(int argc, char* argv[])
     QObject::connect(colorAction, &QAction::triggered,
                      canvas, &Widget::chooseColor);
 
+    auto* groupAction = editMenu->addAction(QStringLiteral("Сгруппировать"));
+    QObject::connect(groupAction, &QAction::triggered,
+                     canvas, &Widget::groupSelection);
+
+    auto* ungroupAction = editMenu->addAction(QStringLiteral("Разгруппировать"));
+    QObject::connect(ungroupAction, &QAction::triggered,
+                     canvas, &Widget::ungroupSelection);
+
+
     window.show();
     return app.exec();
 }

@@ -16,6 +16,9 @@ public:
 
     void setTool(Tool tool) { tool_ = tool; }
     void chooseColor();
+    void groupSelection();
+    void ungroupSelection();
+
     ~Widget() override;
 protected:
     void paintEvent(QPaintEvent* event) override;
