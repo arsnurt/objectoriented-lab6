@@ -20,6 +20,7 @@ qt_add_executable(Lab4
     cshapefactory.h
     cshapefactory.cpp
     ceditorshapefactory.h
+    README.md
 )
 
 target_link_libraries(Lab4
