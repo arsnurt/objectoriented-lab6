@@ -1,0 +1,35 @@
+#ifndef CCIRCLE_H
+#define CCIRCLE_H
+#pragma once
+
+#include "cshape.h"
+
+#include <QPainter>
+#include <QPointF>
+
+class CCircle : public CShape
+{
+public:
+    CCircle(QPointF center, qreal radius)
+        : CShape(QRectF{center.x() - radius, center.y() - radius,
+                        2.0 * radius, 2.0 * radius})
+    {
+    }
+
+    void draw(QPainter& painter) const override
+    {
+        painter.drawEllipse(bounds());
+    }
+
+    bool contains(const QPointF& point) const override
+    {
+        const QPointF delta = point - bounds().center();
+        const qreal radius = bounds().width() / 2.0;
+
+        return delta.x() * delta.x() + delta.y() * delta.y()
+               <= radius * radius;
+    }
+};
+
+
+#endif // CCIRCLE_H
