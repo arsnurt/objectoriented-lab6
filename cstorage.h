@@ -30,6 +30,13 @@ public:
         return items_.at(index);
     }
 
+    T takeAt(std::size_t index)
+    {
+        T item = std::move(items_.at(index));
+        items_.erase(items_.begin() + index);
+        return item;
+    }
+
     template<class Predicate>
     void removeIf(Predicate shouldRemove)
     {
